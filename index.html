@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API, HTTP, dan Postman: Jembatan Aplikasi Digital</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2E7D32; /* Hijau */
+            --secondary-color: #FFD600; /* Kuning */
+            --accent-color: #4CAF50; /* Hijau muda */
+            --dark-color: #1B5E20; /* Hijau gelap */
+            --light-color: #F1F8E9; /* Hijau sangat muda */
+            --text-color: #333;
+            --text-light: #777;
+            --white: #FFFFFF;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            --transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --border-radius: 16px;
+            --gradient-primary: linear-gradient(135deg, #2E7D32 0%, #4CAF50 100%);
+            --gradient-secondary: linear-gradient(135deg, #FFD600 0%, #FFECB3 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--light-color);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Container utama untuk semua slide */
+        .slides-container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        /* Styling untuk setiap slide/section */
+        section {
+            min-height: 100vh;
+            scroll-snap-align: start;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        /* Latar belakang berbeda untuk slide genap dan ganjil */
+        section:nth-child(odd) {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(241, 248, 233, 0.9) 100%);
+        }
+
+        section:nth-child(even) {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.95) 100%);
+        }
+
+        /* Hero section khusus */
+        #hero {
+            background: var(--gradient-primary);
+            color: var(--white);
+            text-align: center;
+        }
+
+        /* Konten dalam slide */
+        .slide-content {
+            max-width: 1200px;
+            width: 90%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(40px);
+            animation: fadeInUp 0.8s forwards;
+            animation-delay: 0.3s;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Judul slide */
+        .slide-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            position: relative;
+            line-height: 1.2;
+        }
+
+        #hero .slide-title {
+            font-size: 4rem;
+            color: var(--white);
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        section:not(#hero) .slide-title {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+
+        /* Subtitle */
+        .slide-subtitle {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 30px;
+        }
+
+        #hero .slide-subtitle {
+            color: var(--secondary-color);
+            font-size: 2rem;
+        }
+
+        /* Deskripsi */
+        .slide-description {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            max-width: 800px;
+            margin-bottom: 40px;
+            color: var(--text-light);
+        }
+
+        #hero .slide-description {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.5rem;
+            max-width: 900px;
+            margin: 0 auto 50px;
+        }
+
+        /* Kartu-kartu untuk konten */
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--gradient-primary);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+
+        /* Analogi API */
+        .analogy-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 40px;
+            margin-top: 50px;
+        }
+
+        .analogy-item {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            width: 280px;
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .analogy-item:hover {
+            transform: scale(1.05);
+        }
+
+        .analogy-item::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient-secondary);
+        }
+
+        .analogy-icon {
+            font-size: 3.5rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        /* Metode HTTP */
+        .methods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .method-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .method-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-primary);
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 0;
+        }
+
+        .method-card:hover::before {
+            opacity: 0.05;
+        }
+
+        .method-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .method-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .get .method-icon { color: #4CAF50; }
+        .post .method-icon { color: #2196F3; }
+        .put .method-icon { color: #FF9800; }
+        .delete .method-icon { color: #F44336; }
+
+        /* Status Code */
+        .status-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .status-category {
+            border-radius: var(--border-radius);
+            padding: 40px 30px;
+            color: var(--white);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-category::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0) 100%);
+        }
+
+        .status-category:hover {
+            transform: translateY(-10px);
+        }
+
+        .category-2xx {
+            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+        }
+
+        .category-4xx {
+            background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+        }
+
+        .category-5xx {
+            background: linear-gradient(135deg, #F44336 0%, #C62828 100%);
+        }
+
+        /* Icon hero besar */
+        .hero-icon {
+            font-size: 8rem;
+            color: var(--secondary-color);
+            margin-bottom: 30px;
+            animation: float 6s ease-in-out infinite;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.2));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        /* Indikator slide */
+        .slide-indicator {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .indicator-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: rgba(46, 125, 50, 0.3);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .indicator-dot.active {
+            background-color: var(--primary-color);
+            transform: scale(1.3);
+        }
+
+        .indicator-dot:hover::after {
+            content: attr(data-title);
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        /* Navigasi panah */
+        .arrow-navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .arrow-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .arrow-btn:hover {
+            transform: scale(1.1);
+            background: var(--dark-color);
+        }
+
+        /* Informasi navigasi */
+        .nav-info {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px 15px;
+            border-radius: var(--border-radius);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+        }
+
+        /* Pola dekoratif */
+        .pattern {
+            position: absolute;
+            opacity: 0.05;
+            z-index: 1;
+        }
+
+        .pattern-1 {
+            top: 10%;
+            right: 5%;
+            font-size: 20rem;
+            color: var(--primary-color);
+        }
+
+        .pattern-2 {
+            bottom: 10%;
+            left: 5%;
+            font-size: 15rem;
+            color: var(--secondary-color);
+        }
+
+        /* Responsif untuk mobile */
+        @media (max-width: 768px) {
+            .slide-title {
+                font-size: 2.5rem;
+            }
+            
+            #hero .slide-title {
+                font-size: 3rem;
+            }
+            
+            .slide-subtitle {
+                font-size: 1.5rem;
+            }
+            
+            .hero-icon {
+                font-size: 5rem;
+            }
+            
+            .analogy-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .analogy-item {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .slide-indicator {
+                right: 15px;
+            }
+            
+            .arrow-navigation {
+                bottom: 20px;
+            }
+            
+            .arrow-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+            
+            .nav-info {
+                display: none;
+            }
+            
+            .pattern {
+                display: none;
+            }
+        }
+
+        /* Efek masuk slide */
+        .slide-in {
+            animation: slideIn 0.8s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Container utama untuk semua slide -->
+    <div class="slides-container" id="slidesContainer">
+        <!-- Hero Section (Slide 1) -->
+        <section id="hero">
+            <div class="pattern pattern-1">
+                <i class="fas fa-code"></i>
+            </div>
+            <div class="pattern pattern-2">
+                <i class="fas fa-network-wired"></i>
+            </div>
+            
+            <div class="slide-content">
+                <div class="hero-icon">
+                    <i class="fas fa-bridge"></i>
+                </div>
+                <h1 class="slide-title">Test API dengan Postman</h1>
+                <h2 class="slide-subtitle">Jembatan Aplikasi Digital</h2>
+                <p class="slide-description">
+                    Dalam dunia pengembangan yang terhubung, bagaimana sebuah aplikasi memesan taksi, 
+                    menampilkan cuaca, atau login dengan Facebook? Semua berkat API.
+                </p>
+                <div style="margin-top: 40px;">
+                    <div class="arrow-btn" onclick="navigateToSlide(1)">
+                        <i class="fas fa-arrow-down"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-info">
+                <i class="fas fa-keyboard"></i> Gunakan panah atas/bawah untuk navigasi
+            </div>
+        </section>
+
+        <!-- Slide 2: Agenda -->
+        <section id="agenda">
+            <div class="slide-content slide-in">
+                <h2 class="slide-title">Agenda Sesi</h2>
+                
+                <div class="cards-container">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <h3 class="card-title">Part 1: Teori</h3>
+                        <ul style="list-style-type: none; line-height: 2;">
+                            <li><i class="fas fa-check-circle" style="color: var(--primary-color); margin-right: 10px;"></i>Apa itu API? (Analog & Konsep)</li>
+                            <li><i class="fas fa-check-circle" style="color: var(--primary-color); margin-right: 10px;"></i>Protokol HTTP: Bahasa Komunikasi Web</li>
+                            <li><i class="fas fa-check-circle" style="color: var(--primary-color); margin-right: 10px;"></i>Anatomi HTTP Request & Response</li>
+                            <li><i class="fas fa-check-circle" style="color: var(--primary-color); margin-right: 10px;"></i>Metode HTTP (GET, POST, PUT, DELETE)</li>
+                            <li><i class="fas fa-check-circle" style="color: var(--primary-color); margin-right: 10px;"></i>Status Code HTTP (200, 404, 500, dll)</li>
+                            <li><i class="fas fa-check-circle" style="color: var(--primary-color); margin-right: 10px;"></i>Pengenalan Postman sebagai API Client</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-laptop-code"></i>
+                        </div>
+                        <h3 class="card-title">Part 2: Praktikum</h3>
+                        <div style="margin-top: 20px; padding: 20px; background: rgba(46, 125, 50, 0.1); border-radius: 10px;">
+                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                <i class="fas fa-hourglass-start" style="color: var(--primary-color); font-size: 1.5rem; margin-right: 10px;"></i>
+                                <h4 style="color: var(--primary-color);">Akan Datang</h4>
+                            </div>
+                            <p style="color: var(--text-light);">
+                                Setup langkah-langkah praktikum akan dijelaskan di akhir sesi teori.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: Analogi API -->
+        <section id="analogi">
+            <div class="slide-content slide-in">
+                <h2 class="slide-title">API adalah Pelayan (Waiter) di Restoran</h2>
+                
+                <div class="analogy-container">
+                    <div class="analogy-item">
+                        <div class="analogy-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h3>Customer (Klien)</h3>
+                        <p>Tidak perlu tahu cara masak, hanya lihat menu (documentation).</p>
+                    </div>
+                    
+                    <div style="font-size: 2rem; color: var(--primary-color);">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                    
+                    <div class="analogy-item">
+                        <div class="analogy-icon">
+                            <i class="fas fa-concierge-bell"></i>
+                        </div>
+                        <h3>Waiter (API)</h3>
+                        <p>Menerima pesanan (request), menyampaikan ke dapur, mengantar makanan (response).</p>
+                    </div>
+                    
+                    <div style="font-size: 2rem; color: var(--primary-color);">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                    
+                    <div class="analogy-item">
+                        <div class="analogy-icon">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <h3>Dapur (Server)</h3>
+                        <p>Memproses pesanan, menyiapkan data.</p>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-top: 50px; max-width: 800px;">
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <i class="fas fa-lightbulb" style="color: var(--secondary-color); font-size: 2rem; margin-right: 15px;"></i>
+                        <h3 style="color: var(--dark-color);">Kesimpulan</h3>
+                    </div>
+                    <p style="font-size: 1.3rem; line-height: 1.8;">
+                        API adalah <strong style="color: var(--primary-color);">perantara/perjanjian</strong> yang memungkinkan dua aplikasi saling berkomunikasi.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Definisi Teknis API -->
+        <section id="definisi">
+            <div class="slide-content slide-in">
+                <h2 class="slide-title">Application Programming Interface</h2>
+                
+                <div class="card" style="max-width: 900px; margin-bottom: 40px;">
+                    <p style="font-size: 1.5rem; line-height: 1.8; font-style: italic; text-align: center;">
+                        "Sebuah set aturan, protokol, dan tools yang memungkinkan aplikasi atau komponen perangkat lunak saling berkomunikasi dan bertukar data."
+                    </p>
+                </div>
+                
+                <h3 class="slide-subtitle">Contoh Nyata API dalam Kehidupan Sehari-hari</h3>
+                
+                <div class="cards-container">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fab fa-google"></i>
+                        </div>
+                        <h3 class="card-title">Login dengan Google/Facebook</h3>
+                        <p>Aplikasi pihak ketiga menggunakan API untuk autentikasi pengguna tanpa harus menyimpan kredensial sendiri.</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <h3 class="card-title">Pembayaran Digital</h3>
+                        <p>E-commerce mengintegrasikan API pembayaran seperti Midtrans/Xendit untuk memproses transaksi.</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-map-marked-alt"></i>
+                        </div>
+                        <h3 class="card-title">Peta dan Lokasi</h3>
+                        <p>Aplikasi menggunakan API Google Maps atau serupa untuk menampilkan peta dan navigasi.</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-cloud-sun"></i>
+                        </div>
+                        <h3 class="card-title">Data Cuaca</h3>
+                        <p>Aplikasi cuaca mengambil data dari API penyedia layanan cuaca seperti BMKG atau OpenWeather.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: Protokol HTTP -->
+        <section id="http">
+            <div class="slide-content slide-in">
+                <h2 class="slide-title">HyperText Transfer Protocol (HTTP)</h2>
+                
+                <div class="card" style="max-width: 900px; margin-bottom: 40px;">
+                    <p style="font-size: 1.5rem; line-height: 1.8; text-align: center;">
+                        "Protokol (aturan) yang digunakan untuk mentransfer data di web. Fondasi komunikasi data untuk World Wide Web."
+                    </p>
+                </div>
+                
+                <div class="cards-container">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-language"></i>
+                        </div>
+                        <h3 class="card-title">HTTP adalah Bahasa</h3>
+                        <p>Bahasa yang digunakan "Pelayan (API)" dan "Customer (Klien)" untuk berkomunikasi dalam dunia web.</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <h3 class="card-title">Request-Response</h3>
+                        <p>Ciri utama: Klien mengirim permintaan (request), server memberikan jawaban (response).</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <h3 class="card-title">HTTPS = HTTP + Secure</h3>
+                        <p>HTTP dengan lapisan enkripsi SSL/TLS untuk keamanan data yang ditransfer.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 6: HTTP Request & Response -->
+        <section id="request-response">
+            <div class="slide-content slide-in">
+                <h2 class="slide-title">Anatomi HTTP Request & Response</h2>
+                
+                <div style="display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; margin-top: 40px;">
+                    <div class="card" style="flex: 1; min-width: 300px;">
+                        <div style="display: flex; align-items: center; margin-bottom: 20px;">
+                            <i class="fas fa-paper-plane" style="color: var(--primary-color); font-size: 2rem; margin-right: 15px;"></i>
+                            <h3 style="color: var(--dark-color);">HTTP Request</h3>
+                        </div>
+                        
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; font-family: monospace; margin-bottom: 15px;">
+                            <div><span style="color: #2196F3;">GET</span> /api/users HTTP/1.1</div>
+                            <div><span style="color: #4CAF50;">Host:</span> api.contoh.com</div>
+                            <div><span style="color: #4CAF50;">Authorization:</span> Bearer Token123</div>
+                            <div><span style="color: #4CAF50;">Content-Type:</span> application/json</div>
+                            <div style="margin-top: 10px; color: #9C27B0;">// Body (opsional)</div>
+                            <div>{</div>
+                            <div>&nbsp;&nbsp;"name": "John Doe",</div>
+                            <div>&nbsp;&nbsp;"email": "john@example.com"</div>
+                            <div>}</div>
+                        </div>
+                        
+                        <p><strong>Struktur Request:</strong></p>
+                        <ul style="padding-left: 20px;">
+                            <li><strong>URL/Endpoint:</strong> Alamat tujuan API</li>
+                            <li><strong>Method:</strong> Aksi yang diinginkan (GET, POST, dll)</li>
+                            <li><strong>Headers:</strong> Informasi meta tentang request</li>
+                            <li><strong>Body:</strong> Data yang dikirim (untuk POST/PUT)</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card" style="flex: 1; min-width: 300px;">
+                        <div style="display: flex; align-items: center; margin-bottom: 20px;">
+                            <i class="fas fa-reply" style="color: var(--accent-color); font-size: 2rem; margin-right: 15px;"></i>
+                            <h3 style="color: var(--dark-color);">HTTP Response</h3>
+                        </div>
+                        
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; font-family: monospace; margin-bottom: 15px;">
+                            <div>HTTP/1.1 <span style="color: #4CAF50;">200 OK</span></div>
+                            <div><span style="color: #2196F3;">Content-Type:</span> application/json</div>
+                            <div><span style="color: #2196F3;">Content-Length:</span> 125</div>
+                            <div style="margin-top: 10px; color: #9C27B0;">// Body (opsional)</div>
+                            <div>{</div>
+                            <div>&nbsp;&nbsp;"id": 123,</div>
+                            <div>&nbsp;&nbsp;"name": "John Doe",</div>
+                            <div>&nbsp;&nbsp;"email": "john@example.com"</div>
+                            <div>}</div>
+                        </div>
+                        
+                        <p><strong>Struktur Response:</strong></p>
+                        <ul style="padding-left: 20px;">
+                            <li><strong>Status Code:</strong> Kode 3-digit yang menunjukkan hasil</li>
+                            <li><strong>Headers:</strong> Informasi meta tentang response</li>
+                            <li><strong>Body:</strong> Data yang dikembalikan oleh server</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 7: Metode HTTP -->
+        <section id="metode">
+            <div class="slide-content slide-in">
+                <h2 class="slide-title">"Kata Kerja" dalam Komunikasi API</h2>
+                <h3 class="slide-subtitle">Metode HTTP yang Umum (HTTP Methods)</h3>
+                
+                <div class="methods-grid">
+                    <div class="method-card get">
+                        <div class="method-icon">
+                            <i class="fas fa-download"></i>
+                        </div>
+                        <h3>GET</h3>
+                        <p><strong>MENGAMBIL</strong> data dari server</p>
+                        <p style="margin-top: 10px; color: var(--text-light);">Contoh: melihat daftar produk</p>
+                    </div>
+                    
+                    <div class="method-card post">
+                        <div class="method-icon">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <h3>POST</h3>
+                        <p><strong>MENGIRIM/MENCIPTAKAN</strong> data baru ke server</p>
+                        <p style="margin-top: 10px; color: var(--text-light);">Contoh: membuat akun baru</p>
+                    </div>
+                    
+                    <div class="method-card put">
+                        <div class="method-icon">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <h3>PUT/PATCH</h3>
+                        <p><strong>MEMPERBARUI</strong> data yang sudah ada di server</p>
+                        <p style="margin-top: 10px; color: var(--text-light);">Contoh: mengubah profil</p>
+                    </div>
+                    
+                    <div class="method-card delete">
+                        <div class="method-icon">
+                            <i class="fas fa-trash-alt"></i>
+                        </div>
+                        <h3>DELETE</h3>
+                        <p><strong>MENGHAPUS</strong> data dari server</p>
+                        <p style="margin-top: 10px; color: var(--text-light);">Contoh: menghapus postingan</p>
+                    </div>
+                </div>
+                
+                <div class="card" style="max-width: 800px; margin-top: 50px;">
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <i class="fas fa-sitemap" style="color: var(--primary-color); font-size: 2rem; margin-right: 15px;"></i>
+                        <h3 style="color: var(--dark-color);">Analogi: CRUD Operations</h3>
+                    </div>
+                    <p style="font-size: 1.3rem;">
+                        <strong style="color: var(--primary-color);">C</strong>reate (POST), 
+                        <strong style="color: var(--primary-color);">R</strong>ead (GET), 
+                        <strong style="color: var(--primary-color);">U</strong>pdate (PUT/PATCH), 
+                        <strong style="color: var(--primary-color);">D</strong>elete (DELETE)
+                    </p>
+                    <p style="margin-top: 10px; color: var(--text-light);">Empat operasi dasar untuk memanipulasi data dalam sistem.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 8: Status Code -->
+        <section id="status">
+            <div class="slide-content slide-in">
+                <h2 class="slide-title">Memahami "Kode Response" dari Server</h2>
+                <h3 class="slide-subtitle">Status Code HTTP (Pesan Rahasia dari Server)</h3>
+                
+                <div class="status-categories">
+                    <div class="status-category category-2xx">
+                        <h3><i class="fas fa-check-circle"></i> 2xx (Success)</h3>
+                        <p style="margin-top: 15px; font-size: 1.2rem;"><strong>SUKSES!</strong> Permintaan berhasil diproses.</p>
+                        <div style="margin-top: 20px;">
+                            <p><strong>Contoh:</strong></p>
+                            <ul style="list-style-type: none; margin-top: 10px;">
+                                <li><i class="fas fa-check"></i> 200 OK - Permintaan berhasil</li>
+                                <li><i class="fas fa-check"></i> 201 Created - Sumber daya berhasil dibuat</li>
+                                <li><i class="fas fa-check"></i> 204 No Content - Berhasil tanpa konten</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="status-category category-4xx">
+                        <h3><i class="fas fa-exclamation-triangle"></i> 4xx (Client Error)</h3>
+                        <p style="margin-top: 15px; font-size: 1.2rem;"><strong>KESALAHAN KLIENT.</strong> Permintaan tidak valid atau tidak diizinkan.</p>
+                        <div style="margin-top: 20px;">
+                            <p><strong>Contoh:</strong></p>
+                            <ul style="list-style-type: none; margin-top: 10px;">
+                                <li><i class="fas fa-times"></i> 400 Bad Request - Permintaan buruk</li>
+                                <li><i class="fas fa-times"></i> 401 Unauthorized - Tidak terotorisasi</li>
+                                <li><i class="fas fa-times"></i> 403 Forbidden - Dilarang mengakses</li>
+                                <li><i class="fas fa-times"></i> 404 Not Found - Tidak ditemukan</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="status-category category-5xx">
+                        <h3><i class="fas fa-server"></i> 5xx (Server Error)</h3>
+                        <p style="margin-top: 15px; font-size: 1.2rem;"><strong>KESALAHAN SERVER.</strong> Server gagal memproses permintaan yang valid.</p>
+                        <div style="margin-top: 20px;">
+                            <p><strong>Contoh:</strong></p>
+                            <ul style="list-style-type: none; margin-top: 10px;">
+                                <li><i class="fas fa-bug"></i> 500 Internal Server Error - Kesalahan server umum</li>
+                                <li><i class="fas fa-bug"></i> 502 Bad Gateway - Gateway buruk</li>
+                                <li><i class="fas fa-bug"></i> 503 Service Unavailable - Layanan tidak tersedia</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" style="max-width: 800px; margin-top: 40px;">
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <i class="fas fa-info-circle" style="color: var(--primary-color); font-size: 2rem; margin-right: 15px;"></i>
+                        <h3 style="color: var(--dark-color);">Kategori Lainnya</h3>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 20px;">
+                        <div style="flex: 1; min-width: 200px;">
+                            <h4>1xx (Informational)</h4>
+                            <p>Proses masih berlangsung.</p>
+                        </div>
+                        <div style="flex: 1; min-width: 200px;">
+                            <h4>3xx (Redirection)</h4>
+                            <p>Alihkan ke tempat lain.</p>
+                        </div>
+                    </div>
+                    <p style="margin-top: 15px; color: var(--primary-color); font-weight: bold;">
+                        <i class="fas fa-star"></i> Fokus utama: 2xx (sukses), 4xx (kesalahan klien), 5xx (kesalahan server)
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 9: Postman -->
+        <section id="postman">
+            <div class="slide-content slide-in">
+                <h2 class="slide-title">Postman: Toolkit Wajib bagi API Developer</h2>
+                
+                <div class="card" style="max-width: 900px; margin-bottom: 40px;">
+                    <p style="font-size: 1.5rem; line-height: 1.8; text-align: center; font-style: italic;">
+                        "Aplikasi (API Client) yang memudahkan kita membuat, menguji, mengelola, dan mendokumentasikan HTTP Request."
+                    </p>
+                </div>
+                
+                <h3 class="slide-subtitle">Fungsi Utama Postman</h3>
+                
+                <div class="cards-container">
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-paper-plane"></i>
+                        </div>
+                        <h3 class="card-title">Mengirim Request</h3>
+                        <p>Mengirim berbagai jenis request (GET, POST, dll) tanpa menulis kode.</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-folder"></i>
+                        </div>
+                        <h3 class="card-title">Menyimpan & Mengorganisir</h3>
+                        <p>Menyimpan dan mengorganisir request dalam Collection.</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-vial"></i>
+                        </div>
+                        <h3 class="card-title">Mengotomasi Testing</h3>
+                        <p>Membuat dan menjalankan automated test untuk API.</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <h3 class="card-title">Membuat Dokumentasi</h3>
+                        <p>Membuat dokumentasi API yang interaktif dan mudah dipahami.</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon">
+                            <i class="fas fa-sliders-h"></i>
+                        </div>
+                        <h3 class="card-title">Environment & Variables</h3>
+                        <p>Menggunakan environment dan variables untuk konfigurasi yang dinamis.</p>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 50px;">
+                    <div style="font-size: 5rem; color: var(--primary-color);">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <p style="font-size: 1.3rem; margin-top: 20px; max-width: 600px;">
+                        <strong>Siap untuk praktikum?</strong> Setup langkah-langkah praktikum akan dijelaskan setelah sesi teori ini.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Indikator slide di samping -->
+    <div class="slide-indicator" id="slideIndicator">
+        <div class="indicator-dot active" data-title="Judul" onclick="navigateToSlide(0)"></div>
+        <div class="indicator-dot" data-title="Agenda" onclick="navigateToSlide(1)"></div>
+        <div class="indicator-dot" data-title="Analogi API" onclick="navigateToSlide(2)"></div>
+        <div class="indicator-dot" data-title="Definisi API" onclick="navigateToSlide(3)"></div>
+        <div class="indicator-dot" data-title="Protokol HTTP" onclick="navigateToSlide(4)"></div>
+        <div class="indicator-dot" data-title="Request/Response" onclick="navigateToSlide(5)"></div>
+        <div class="indicator-dot" data-title="Metode HTTP" onclick="navigateToSlide(6)"></div>
+        <div class="indicator-dot" data-title="Status Code" onclick="navigateToSlide(7)"></div>
+        <div class="indicator-dot" data-title="Postman" onclick="navigateToSlide(8)"></div>
+    </div>
+
+    <!-- Navigasi panah -->
+    <div class="arrow-navigation">
+        <button class="arrow-btn" onclick="navigateToPrevSlide()">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+        <button class="arrow-btn" onclick="navigateToNextSlide()">
+            <i class="fas fa-arrow-down"></i>
+        </button>
+    </div>
+
+    <script>
+        // Mendapatkan semua slide
+        const slides = document.querySelectorAll('section');
+        const slideIndicatorDots = document.querySelectorAll('.indicator-dot');
+        const slidesContainer = document.getElementById('slidesContainer');
+        let currentSlideIndex = 0;
+        
+        // Fungsi untuk navigasi ke slide tertentu
+        function navigateToSlide(index) {
+            if (index >= 0 && index < slides.length) {
+                currentSlideIndex = index;
+                slidesContainer.scrollTo({
+                    top: slides[index].offsetTop,
+                    behavior: 'smooth'
+                });
+                updateIndicator();
+            }
+        }
+        
+        // Fungsi untuk navigasi ke slide berikutnya
+        function navigateToNextSlide() {
+            if (currentSlideIndex < slides.length - 1) {
+                navigateToSlide(currentSlideIndex + 1);
+            }
+        }
+        
+        // Fungsi untuk navigasi ke slide sebelumnya
+        function navigateToPrevSlide() {
+            if (currentSlideIndex > 0) {
+                navigateToSlide(currentSlideIndex - 1);
+            }
+        }
+        
+        // Fungsi untuk update indikator slide
+        function updateIndicator() {
+            slideIndicatorDots.forEach((dot, index) => {
+                if (index === currentSlideIndex) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+        
+        // Deteksi scroll untuk update indikator
+        slidesContainer.addEventListener('scroll', function() {
+            let currentScroll = slidesContainer.scrollTop;
+            let windowHeight = window.innerHeight;
+            
+            for (let i = 0; i < slides.length; i++) {
+                let slide = slides[i];
+                let slideTop = slide.offsetTop;
+                let slideBottom = slideTop + slide.offsetHeight;
+                
+                // Jika slide berada di tengah viewport
+                if (currentScroll >= slideTop - windowHeight/2 && currentScroll < slideBottom - windowHeight/2) {
+                    currentSlideIndex = i;
+                    updateIndicator();
+                    break;
+                }
+            }
+        });
+        
+        // Event listener untuk keyboard
+        document.addEventListener('keydown', function(event) {
+            switch(event.key) {
+                case 'ArrowDown':
+                case 'PageDown':
+                    event.preventDefault();
+                    navigateToNextSlide();
+                    break;
+                case 'ArrowUp':
+                case 'PageUp':
+                    event.preventDefault();
+                    navigateToPrevSlide();
+                    break;
+                case 'Home':
+                    event.preventDefault();
+                    navigateToSlide(0);
+                    break;
+                case 'End':
+                    event.preventDefault();
+                    navigateToSlide(slides.length - 1);
+                    break;
+            }
+        });
+        
+        // Event listener untuk mouse wheel dengan debounce
+        let wheelTimeout;
+        slidesContainer.addEventListener('wheel', function(event) {
+            event.preventDefault();
+            
+            clearTimeout(wheelTimeout);
+            wheelTimeout = setTimeout(() => {
+                if (event.deltaY > 0) {
+                    navigateToNextSlide();
+                } else if (event.deltaY < 0) {
+                    navigateToPrevSlide();
+                }
+            }, 100);
+        }, { passive: false });
+        
+        // Inisialisasi
+        updateIndicator();
+        
+        // Tambahkan efek slide-in untuk konten saat scroll
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.2
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const content = entry.target.querySelector('.slide-content');
+                    if (content && !content.classList.contains('slide-in')) {
+                        content.classList.add('slide-in');
+                    }
+                }
+            });
+        }, observerOptions);
+        
+        // Observasi semua section
+        slides.forEach(slide => {
+            observer.observe(slide);
+        });
+    </script>
+</body>
+</html>
